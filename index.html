@@ -97,7 +97,7 @@
   }
   .hero h1 em{font-style:italic;color:var(--gold);font-weight:500}
   .hero p.lead{font-size:19px;color:var(--ink-soft);max-width:46ch;margin-bottom:36px}
-  .hero-cta{display:flex;gap:16px;align-items:center}
+  .hero-cta{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
   .btn-primary{
     background:var(--ink);color:var(--paper);border-radius:4px;padding:14px 30px;
     font-family:var(--display);font-size:13.5px;font-weight:600;letter-spacing:.16em;
@@ -233,12 +233,13 @@
   .field input,.field select,.field textarea{
     font-family:var(--serif);font-size:15.5px;color:var(--ink);background:#fffdf7;
     border:1px solid var(--line);border-radius:6px;padding:11px 14px;outline:none;transition:.18s;
+    width:100%;min-width:0;
   }
   .field textarea{resize:vertical;min-height:96px;line-height:1.55}
   .field input:focus,.field select:focus,.field textarea:focus{
     border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,173,106,.18);
   }
-  .up-actions{grid-column:1/-1;display:flex;gap:14px;justify-content:flex-end;margin-top:8px}
+  .up-actions{grid-column:1/-1;display:flex;gap:14px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
 
   /* ---------- mobile menu ---------- */
   .menu-btn{display:none;border:1px solid var(--line);background:none;border-radius:8px;width:38px;height:38px;font-size:17px;color:var(--ink-soft);cursor:pointer;align-items:center;justify-content:center;line-height:1}
@@ -278,10 +279,11 @@
   .chip .cd{width:7px;height:7px;transform:rotate(45deg);background:var(--gold-soft);flex:none}
   .chip.on .cd{background:var(--gold-soft)}
   .spanel .outbox{min-height:320px;line-height:1.8}
-  .out-actions{display:flex;gap:12px;justify-content:flex-end}
+  .out-actions{display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap}
   .drafts h4{font-family:var(--display);font-size:11.5px;letter-spacing:.2em;color:var(--ink-soft);margin:6px 0 10px}
   .draft-list{display:flex;flex-direction:column;gap:6px}
-  .draft-item{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-soft);border-top:1px solid var(--line-soft);padding:7px 2px;cursor:pointer}
+  .draft-item{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-soft);border-top:1px solid var(--line-soft);padding:7px 2px;cursor:pointer;min-width:0}
+  .draft-item>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .draft-item:hover{color:var(--ink)}
   .draft-item .dd{font-size:12px;color:var(--ink-faint);font-style:italic}
   .draft-item .dx{margin-left:auto;color:var(--ink-faint);cursor:pointer;padding:0 4px}
@@ -300,7 +302,7 @@
   .deck{border:1px solid var(--line);background:#fbf8ef;padding:20px 24px;margin-bottom:18px;position:relative}
   .deck::before{content:"";position:absolute;inset:5px;border:1px solid var(--line-soft);pointer-events:none}
   .deck>*{position:relative}
-  .deck-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+  .deck-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px;flex-wrap:wrap}
   .deck-head h3{font-family:var(--display);font-size:16px;letter-spacing:.05em}
   .deck-head .count{font-size:12.5px;color:var(--gold);font-family:var(--display);letter-spacing:.1em}
   .deck-head .ddel{margin-left:auto;font-size:12.5px;color:var(--ink-faint);cursor:pointer}
@@ -320,9 +322,11 @@
   .mem-item .mt{color:var(--ink-faint);font-style:italic;margin-right:6px}
   .card-modal{width:min(620px,94vw)}
   .card-modal .cform{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-top:16px}
+  .card-modal .cform>*{min-width:0}
   .card-modal .cform .full{grid-column:1/-1}
   .card-modal textarea{min-height:60px}
-  @media(max-width:960px){.studio-grid{grid-template-columns:1fr}.dossier-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:960px){.card-modal .cform{grid-template-columns:1fr}}
+  @media(max-width:960px) and (min-width:521px){.dossier-grid{grid-template-columns:repeat(2,1fr)}}
 
   /* ---------- settings modal ---------- */
   .overlay{
@@ -331,7 +335,8 @@
   }
   .overlay.open{display:flex}
   .modal{
-    background:var(--paper);border-radius:12px;width:min(460px,92vw);
+    background:var(--paper);border-radius:12px;width:min(460px,92vw);max-width:92vw;
+    max-height:90vh;overflow-y:auto;
     box-shadow:0 30px 80px rgba(0,0,0,.35);padding:34px 36px 30px;position:relative;
   }
   .modal::before{
@@ -378,7 +383,8 @@
   .foot a:hover{color:#e6dcc2}
   .foot-bottom{
     border-top:1px solid rgba(230,220,194,.14);max-width:1180px;margin:0 auto;
-    padding:18px 28px;font-size:12.5px;color:#7d766a;display:flex;justify-content:space-between;letter-spacing:.05em;
+    padding:18px 28px;font-size:12.5px;color:#7d766a;display:flex;justify-content:space-between;
+    letter-spacing:.05em;flex-wrap:wrap;gap:6px 14px;
   }
   .foot-bottom .diamond{color:var(--gold-soft)}
 
@@ -391,6 +397,10 @@
     .menu-btn{display:flex}
     .shelf-inner{grid-template-columns:1fr}
     form.up{grid-template-columns:1fr}
+    .card-modal .cform{grid-template-columns:1fr}
+    .field input,.field select,.field textarea{font-size:16px}
+    .deck-create input,.deck-addrow select{font-size:16px}
+    .studio-grid{grid-template-columns:1fr}
   }
   @media (max-width:520px){
     .bar{gap:12px;padding:0 16px}
@@ -403,6 +413,16 @@
     .upload-wrap{padding:44px 18px 60px}
     .shelf{padding:28px 18px 50px}
     .studio-tabs{gap:16px;flex-wrap:wrap}
+    .dossier-grid{grid-template-columns:1fr}
+    .modal{padding:26px 20px}
+    .spanel{padding:20px 18px}
+    .deck-create{flex-direction:column}
+    .deck-addrow{flex-direction:column}
+    .deck-addrow .btn-ghost{align-self:flex-end}
+    .plate::before{inset:-12px}
+    .plate::after{inset:-8px}
+    .plate .corner-d:nth-of-type(1){top:-18px;left:-18px}
+    .plate .corner-d:nth-of-type(2){bottom:-18px;right:-18px}
   }
 </style>
 </head>

@@ -240,6 +240,23 @@
   }
   .up-actions{grid-column:1/-1;display:flex;gap:14px;justify-content:flex-end;margin-top:8px}
 
+  /* ---------- mobile menu ---------- */
+  .menu-btn{display:none;border:1px solid var(--line);background:none;border-radius:8px;width:38px;height:38px;font-size:17px;color:var(--ink-soft);cursor:pointer;align-items:center;justify-content:center;line-height:1}
+  .menu-btn:hover{border-color:var(--gold)}
+  .mobile-menu{
+    display:none;position:fixed;top:64px;left:0;right:0;z-index:49;
+    background:var(--paper);border-bottom:1px solid var(--line);
+    padding:8px 22px 14px;flex-direction:column;
+    box-shadow:0 16px 34px rgba(30,27,21,.14);
+    transform:translateY(-8px);opacity:0;transition:.18s;pointer-events:none;
+  }
+  .mobile-menu.open{display:flex;transform:translateY(0);opacity:1;pointer-events:auto}
+  .mobile-menu a{
+    color:var(--ink-soft);text-decoration:none;font-size:16px;letter-spacing:.06em;
+    padding:13px 4px;border-bottom:1px solid var(--line-soft);
+  }
+  .mobile-menu a:last-child{border-bottom:none}
+
   /* ---------- studio ---------- */
   .studio-wrap{max-width:1080px;margin:0 auto;padding:64px 28px 80px}
   .studio-tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin:26px 0 30px}
@@ -371,8 +388,21 @@
     .foot{grid-template-columns:1fr}
     nav{display:none}
     .search{display:none}
+    .menu-btn{display:flex}
     .shelf-inner{grid-template-columns:1fr}
     form.up{grid-template-columns:1fr}
+  }
+  @media (max-width:520px){
+    .bar{gap:12px;padding:0 16px}
+    .logo .word{font-size:16px}
+    .btn-gold{padding:8px 14px;font-size:12px}
+    .hero{padding:48px 18px 44px}
+    section.block{padding:44px 18px 24px}
+    .grid{grid-template-columns:1fr 1fr;gap:28px 16px}
+    .studio-wrap{padding:44px 18px 60px}
+    .upload-wrap{padding:44px 18px 60px}
+    .shelf{padding:28px 18px 50px}
+    .studio-tabs{gap:16px;flex-wrap:wrap}
   }
 </style>
 </head>
@@ -401,9 +431,18 @@
       </div>
       <button class="lang-btn" id="langBtn" onclick="openSettings()">EN ▾</button>
       <button class="btn-gold" onclick="showView('upload')" data-i18n="nav.uploadBtn">UPLOAD</button>
+      <button class="menu-btn" id="menuBtn" aria-label="Menu" onclick="toggleMenu(event)">☰</button>
     </div>
   </div>
 </header>
+
+<!-- mobile nav sheet -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" onclick="goMobile('home');return false" data-i18n="nav.browse">Browse</a>
+  <a href="#" onclick="goMobile('studio');return false" data-i18n="nav.studio">Studio</a>
+  <a href="#" onclick="goMobile('authors');return false" data-i18n="nav.authors">Authors</a>
+  <a href="#" onclick="goMobile('upload');return false" data-i18n="nav.upload">Upload</a>
+</div>
 
 <!-- ============ HOME ============ -->
 <div id="view-home" class="view active">
@@ -1212,6 +1251,22 @@ function showFile(f){ if(f) fname.textContent = "✦ " + f.name; }
 document.getElementById("searchInput").addEventListener("keydown",e=>{
   if(e.key==="Enter"){ toast(t("toast.demo")); }
 });
+
+/* mobile menu */
+function toggleMenu(e){e&&e.stopPropagation();document.getElementById("mobileMenu").classList.toggle("open")}
+function closeMenu(){document.getElementById("mobileMenu").classList.remove("open")}
+function goMobile(v){
+  closeMenu();
+  if(v==="authors"){toast(t("toast.coming"));return}
+  showView(v);
+}
+document.addEventListener("click",e=>{
+  const menu=document.getElementById("mobileMenu");
+  if(menu.classList.contains("open")&&!menu.contains(e.target)&&e.target.id!=="menuBtn")closeMenu();
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
+
+/* mobile menu ends */
 
 /* ================= AI Studio ================= */
 const SKEY="rmb.studio.v1";

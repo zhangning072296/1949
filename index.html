@@ -441,7 +441,6 @@
     <nav>
       <a href="#" onclick="showView('home');return false" data-i18n="nav.browse">Browse</a>
       <a href="#" onclick="showView('studio');return false" data-i18n="nav.studio">Studio</a>
-      <a href="#" onclick="toast(t('toast.coming'));return false" data-i18n="nav.authors">Authors</a>
       <a href="#" onclick="showView('upload');return false" data-i18n="nav.upload">Upload</a>
     </nav>
     <div class="bar-right">
@@ -460,7 +459,6 @@
 <div class="mobile-menu" id="mobileMenu">
   <a href="#" onclick="goMobile('home');return false" data-i18n="nav.browse">Browse</a>
   <a href="#" onclick="goMobile('studio');return false" data-i18n="nav.studio">Studio</a>
-  <a href="#" onclick="goMobile('authors');return false" data-i18n="nav.authors">Authors</a>
   <a href="#" onclick="goMobile('upload');return false" data-i18n="nav.upload">Upload</a>
 </div>
 
@@ -663,9 +661,11 @@
             <textarea id="outText" class="outbox" data-i18n-ph="st.out.empty" placeholder="The page is still blank."></textarea>
           </div>
           <div class="out-actions">
+            <button class="btn-ghost" onclick="importManuscript()" data-i18n="st.imp">IMPORT</button>
             <button class="btn-ghost" onclick="copyOut()" data-i18n="st.copy">COPY</button>
             <button class="btn-ghost" onclick="clearOut()" data-i18n="st.clear">CLEAR</button>
             <button class="btn-ghost" onclick="saveDraft()" data-i18n="st.save">SAVE AS DRAFT</button>
+            <input type="file" id="impFile" hidden accept=".txt,.md,.markdown">
           </div>
           <div class="drafts">
             <h4 data-i18n="st.drafts">DRAFTS</h4>
@@ -848,6 +848,7 @@ const I18N = {
     "st.deck.ph":"e.g. The Ember Road · Act I","st.deck.create":"CREATE","st.deck.cap":"max","st.deck.full":"Deck is full (60 cards).","st.deck.empty":"No members yet.","st.deck.add":"ADD","st.deck.pick":"Choose a card…","st.deck.del":"DELETE","st.deck.deleted":"Deck deleted.","st.deck.none":"No decks yet.",
     "st.used":"This chapter will be remembered by: ",
     "st.err.name":"Name is required.","st.err.syn":"Synopsis is required.",
+    "st.exp":"EXPORT .MD","st.imp":"IMPORT","st.exported":"Draft exported as .md.","st.imported":"Imported into the manuscript area.","st.imperr":"Could not read the file.",
     "toast.demo":"Demo — not wired to a backend yet.","toast.coming":"Coming soon.",
     "st.chapters":"chapters","st.words":"words","st.readers":"readers"
   },
@@ -906,6 +907,7 @@ const I18N = {
     "st.deck.ph":"如：余烬之路 · 第一幕","st.deck.create":"新建卡组","st.deck.cap":"张上限","st.deck.full":"卡组已满（60 张）。","st.deck.empty":"还没有成员。","st.deck.add":"添加","st.deck.pick":"选择角色卡…","st.deck.del":"删除卡组","st.deck.deleted":"卡组已删除。","st.deck.none":"还没有卡组。",
     "st.used":"本章将被以下角色记住：",
     "st.err.name":"姓名不能为空。","st.err.syn":"梗概不能为空。",
+    "st.exp":"导出 .MD","st.imp":"导入作品","st.exported":"已导出为 .md 文件。","st.imported":"已导入到稿件区。","st.imperr":"文件读取失败。",
     "toast.demo":"演示版本，暂未接入后端。","toast.coming":"即将上线。",
     "st.chapters":"章","st.words":"字","st.readers":"读者"
   },
@@ -964,6 +966,7 @@ const I18N = {
     "st.deck.ph":"如：餘燼之路 · 第一幕","st.deck.create":"建立卡組","st.deck.cap":"張上限","st.deck.full":"卡組已滿（60 張）。","st.deck.empty":"還沒有成員。","st.deck.add":"新增","st.deck.pick":"選擇角色卡…","st.deck.del":"刪除卡組","st.deck.deleted":"卡組已刪除。","st.deck.none":"還沒有卡組。",
     "st.used":"本章將被以下角色記住：",
     "st.err.name":"姓名不能為空。","st.err.syn":"梗概不能為空。",
+    "st.exp":"匯出 .MD","st.imp":"匯入作品","st.exported":"已匯出為 .md 檔案。","st.imported":"已匯入到稿件區。","st.imperr":"檔案讀取失敗。",
     "toast.demo":"示範版本，尚未串接後端。","toast.coming":"即將上線。",
     "st.chapters":"章","st.words":"字","st.readers":"讀者"
   },
@@ -1022,6 +1025,7 @@ const I18N = {
     "st.deck.ph":"例：燎原の道 · 第一幕","st.deck.create":"作成","st.deck.cap":"枚まで","st.deck.full":"デッキが満杯（60 枚）。","st.deck.empty":"まだメンバーがいません。","st.deck.add":"追加","st.deck.pick":"カードを選ぶ…","st.deck.del":"デッキを削除","st.deck.deleted":"デッキを削除しました。","st.deck.none":"まだデッキがありません。",
     "st.used":"本章を記憶するキャラ：",
     "st.err.name":"名前は必須です。","st.err.syn":"あらすじは必須です。",
+    "st.exp":"書き出し .MD","st.imp":"原稿を読み込む","st.exported":".md として書き出しました。","st.imported":"原稿エリアに読み込みました。","st.imperr":"ファイルを読み込めませんでした。",
     "toast.demo":"デモのため、バックエンドには未接続です。","toast.coming":"近日公開。",
     "st.chapters":"話","st.words":"字","st.readers":"読者"
   },
@@ -1080,6 +1084,7 @@ const I18N = {
     "st.deck.ph":"예: 잉걸불길 · 1막","st.deck.create":"만들기","st.deck.cap":"장까지","st.deck.full":"덱이 가득 찼습니다(60장).","st.deck.empty":"아직 멤버가 없습니다.","st.deck.add":"추가","st.deck.pick":"카드 선택…","st.deck.del":"덱 삭제","st.deck.deleted":"덱을 삭제했습니다.","st.deck.none":"아직 덱이 없습니다.",
     "st.used":"이 화를 기억할 캐릭터: ",
     "st.err.name":"이름은 필수입니다.","st.err.syn":"시놉시스는 필수입니다.",
+    "st.exp":".md 내보내기","st.imp":"작품 가져오기","st.exported":".md 로 내보냈습니다.","st.imported":"원고 영역으로 가져왔습니다.","st.imperr":"파일을 읽을 수 없습니다.",
     "toast.demo":"데모 버전 — 백엔드 미연결.","toast.coming":"곧 공개됩니다.",
     "st.chapters":"화","st.words":"자","st.readers":"독자"
   }
@@ -1550,10 +1555,10 @@ function renderDrafts(){
   const l=document.getElementById("draftList");
   l.innerHTML=S.drafts.length?S.drafts.map(d=>`
     <div class="draft-item" data-load="${d.id}">
-      <span>${esc(d.title)}</span><span class="dd">${esc(d.date)}</span><span class="dx" data-del="${d.id}">✕</span>
+      <span>${esc(d.title)}</span><span class="dd">${esc(d.date)}</span><span class="dx" data-exp="${d.id}" title="${esc(t("st.exp"))}">⬇</span><span class="dx" data-del="${d.id}">✕</span>
     </div>`).join(""):`<span class="fhint">${esc(t("st.drafts.none"))}</span>`;
   l.querySelectorAll("[data-load]").forEach(el=>el.onclick=e=>{
-    if(e.target.dataset.del)return;
+    if(e.target.dataset.del||e.target.dataset.exp)return;
     const d=S.drafts.find(x=>x.id===el.dataset.load);
     if(d)document.getElementById("outText").value=d.text;
   });
@@ -1562,7 +1567,29 @@ function renderDrafts(){
     S.drafts=S.drafts.filter(x=>x.id!==el.dataset.del);
     saveS();renderDrafts();
   });
+  l.querySelectorAll("[data-exp]").forEach(el=>el.onclick=e=>{
+    e.stopPropagation();exportDraft(el.dataset.exp);
+  });
 }
+function exportDraft(id){
+  const d=S.drafts.find(x=>x.id===id);if(!d)return;
+  const blob=new Blob([d.text],{type:"text/markdown;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download=(d.title.replace(/[\\\/:*?"<>|]/g,"_").slice(0,40)||"draft")+".md";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  toast(t("st.exported"));
+}
+function importManuscript(){document.getElementById("impFile").click()}
+document.getElementById("impFile").addEventListener("change",e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(txt=>{
+    document.getElementById("outText").value=txt;
+    toast(t("st.imported"));
+    e.target.value="";
+  }).catch(()=>toast(t("st.imperr")));
+});
 
 const _setLang=setLang;
 setLang=function(l){_setLang(l);renderStudioAll();};

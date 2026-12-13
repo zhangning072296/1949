@@ -333,6 +333,20 @@
   .reader-by{font-size:13.5px;color:var(--ink-faint);font-style:italic;margin:6px 0 14px}
   .reader-syn{font-size:14.5px;color:var(--ink-soft);font-style:italic;border-left:2px solid var(--gold-soft);padding:4px 0 4px 14px;margin-bottom:18px}
   .reader-body{white-space:pre-wrap;font-size:16.5px;line-height:1.9;color:var(--ink);border-top:1px solid var(--line-soft);padding-top:18px}
+  /* paged reader */
+  .rd-viewport{height:min(54vh,470px);overflow:hidden;position:relative;margin-top:16px;border-top:1px solid var(--line-soft);padding-top:18px;cursor:pointer}
+  .rd-track{column-fill:auto;height:100%;transition:transform .35s ease}
+  .rd-track p{margin:0 0 1em;font-size:16.5px;line-height:1.9;color:var(--ink)}
+  .rd-track p:first-child{margin-top:0}
+  .rd-nav{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+  .rd-btn{
+    border:1px solid var(--line);background:#fffdf7;border-radius:999px;
+    width:40px;height:34px;color:var(--ink-soft);cursor:pointer;font-size:13px;transition:.15s;
+  }
+  .rd-btn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+  .rd-btn:disabled{opacity:.35;cursor:default}
+  .rd-pageinfo{font-family:var(--display);letter-spacing:.14em;color:var(--ink-faint);font-size:13px}
+  .cover-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
   .live-badge{
     position:absolute;top:10px;right:10px;z-index:3;
     font-family:var(--display);font-size:9.5px;letter-spacing:.16em;
@@ -637,8 +651,8 @@
         <input type="text" id="upTags" placeholder="slow burn, cartography, melancholy, first contact">
       </div>
       <div class="field full">
-        <label><span data-i18n="up.f.cover">COVER</span> <i data-i18n="up.coverNote">— optional. A Cover.png placed beside your manuscript is detected automatically.</i></label>
-        <input type="text" placeholder="cover.png">
+        <label><span data-i18n="up.f.cover">COVER</span> <i data-i18n="up.coverNote">— paste an image URL (GitHub links are converted automatically), or leave empty for the default cover</i></label>
+        <input type="text" id="upCover" placeholder="https://…/cover.jpg">
       </div>
       <div class="up-actions">
         <button type="button" class="btn-ghost" onclick="showView('home')" data-i18n="up.cancel">CANCEL</button>
@@ -775,7 +789,14 @@
       <h2 id="rdTitle" class="reader-title"></h2>
       <div class="reader-by" id="rdBy"></div>
       <div class="reader-syn" id="rdSyn"></div>
-      <div class="reader-body" id="rdBody"></div>
+      <div class="rd-viewport" id="rdViewport">
+        <div class="rd-track" id="rdTrack"></div>
+      </div>
+      <div class="rd-nav">
+        <button class="rd-btn" id="rdPrev" onclick="rdGo(-1)" aria-label="prev">◀</button>
+        <span id="rdPageInfo" class="rd-pageinfo">1 / 1</span>
+        <button class="rd-btn" id="rdNext" onclick="rdGo(1)" aria-label="next">▶</button>
+      </div>
     </div>
   </div>
 </div>
@@ -834,7 +855,7 @@
     </div>
   </div>
   <div class="foot-bottom">
-    <span>© 2026 RMB — Read My Book · <span id="verStamp">v3.6.1</span></span>
+    <span>© 2026 RMB — Read My Book · <span id="verStamp">v3.7.0</span></span>
     <span class="diamond">◆ ◆ ◆</span>
     <span data-i18n="foot.made">Made for readers, by readers.</span>
   </div>
@@ -868,7 +889,7 @@ const I18N = {
     "up.f.title":"TITLE","up.f.pen":"PEN NAME","up.f.lang":"LANGUAGE","up.f.genre":"GENRE",
     "up.f.syn":"SYNOPSIS","up.f.tags":"TAGS","up.f.cover":"COVER",
     "up.synNote":"— two or three sentences, no spoilers","up.tagNote":"— up to five, comma-separated",
-    "up.coverNote":"— optional. A Cover.png placed beside your manuscript is detected automatically.",
+    "up.coverNote":"— paste an image URL (GitHub links are converted to direct links automatically), or leave empty for the default cover.",
     "up.cancel":"CANCEL","up.draft":"SAVE DRAFT","up.publish":"PUBLISH",
     "set.title":"SETTINGS","set.hint":"Interface language. Each work is always read in its original language.",
     "foot.p":"A quiet library for original fiction. Read My Book — because every author has a name, and every story deserves a shelf.",
@@ -929,7 +950,7 @@ const I18N = {
     "up.f.title":"书名","up.f.pen":"笔名","up.f.lang":"语言","up.f.genre":"分类",
     "up.f.syn":"内容简介","up.f.tags":"标签","up.f.cover":"封面",
     "up.synNote":"— 两三句话，不剧透","up.tagNote":"— 最多五个，逗号分隔",
-    "up.coverNote":"— 可选。与手稿同目录的 Cover.png 会被自动识别。",
+    "up.coverNote":"— 可粘贴图片链接（GitHub 链接自动转为直链），留空则使用默认封面。",
     "up.cancel":"取消","up.draft":"存为草稿","up.publish":"发布",
     "set.title":"设置","set.hint":"界面语言。每部作品始终以原文呈现。",
     "foot.p":"一方安静的原创小说书库。Read My Book——因为每位作者都有名字，每个故事都值得一个书架。",
@@ -990,7 +1011,7 @@ const I18N = {
     "up.f.title":"書名","up.f.pen":"筆名","up.f.lang":"語言","up.f.genre":"分類",
     "up.f.syn":"內容簡介","up.f.tags":"標籤","up.f.cover":"封面",
     "up.synNote":"— 兩三句話，不劇透","up.tagNote":"— 最多五個，逗號分隔",
-    "up.coverNote":"— 可選。與手稿同目錄的 Cover.png 會被自動識別。",
+    "up.coverNote":"— 可貼上圖片連結（GitHub 連結自動轉為直鏈），留空則使用預設封面。",
     "up.cancel":"取消","up.draft":"存為草稿","up.publish":"發布",
     "set.title":"設定","set.hint":"介面語言。每部作品始終以原文呈現。",
     "foot.p":"一方安靜的原創小說書庫。Read My Book——因為每位作者都有名字，每個故事都值得一個書架。",
@@ -1051,7 +1072,7 @@ const I18N = {
     "up.f.title":"タイトル","up.f.pen":"ペンネーム","up.f.lang":"言語","up.f.genre":"ジャンル",
     "up.f.syn":"あらすじ","up.f.tags":"タグ","up.f.cover":"表紙",
     "up.synNote":"— 2〜3文で、ネタバレは書かない","up.tagNote":"— 5つまで、カンマ区切り",
-    "up.coverNote":"— 任意。原稿と同じフォルダの Cover.png は自動で認識されます。",
+    "up.coverNote":"— 画像URLを貼り付け可能（GitHubリンクは自動変換）。空欄なら既定の表紙を使用。",
     "up.cancel":"キャンセル","up.draft":"下書き保存","up.publish":"公開する",
     "set.title":"設定","set.hint":"表示言語。作品は常に原文のままお読みいただけます。",
     "foot.p":"オリジナル小説のための静かな図書館。Read My Book——すべての作者に名前があり、すべての物語に本棚があるべきだから。",
@@ -1112,7 +1133,7 @@ const I18N = {
     "up.f.title":"제목","up.f.pen":"필명","up.f.lang":"언어","up.f.genre":"장르",
     "up.f.syn":"시놉시스","up.f.tags":"태그","up.f.cover":"표지",
     "up.synNote":"— 두세 문장, 스포일러 없이","up.tagNote":"— 최대 5개, 쉼표로 구분",
-    "up.coverNote":"— 선택. 원고와 같은 폴더의 Cover.png는 자동으로 인식됩니다.",
+    "up.coverNote":"— 이미지 URL을 붙여넣을 수 있습니다(GitHub 링크 자동 변환). 비우면 기본 표지를 사용합니다.",
     "up.cancel":"취소","up.draft":"임시 저장","up.publish":"출간하기",
     "set.title":"설정","set.hint":"인터페이스 언어. 작품은 항상 원어로 표시됩니다.",
     "foot.p":"오리지널 소설을 위한 조용한 도서관. Read My Book — 모든 작가에게 이름이 있고, 모든 이야기에는 책장이 필요하니까.",
@@ -1407,7 +1428,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 /* mobile menu ends */
 
 /* ================= AI Studio ================= */
-const APP_VERSION="v3.6.1";
+const APP_VERSION="v3.7.0";
 console.log("%cRMB "+APP_VERSION,"color:#9a7b2d;font-weight:bold");
 const SKEY="rmb.studio.v1";
 let S=null;
@@ -1746,7 +1767,7 @@ async function loadCloudWorks(force){
   cloudListed=true;
   try{
     const{data,error}=await cloud.database.from("works")
-      .select("id,title,pen_name,genre,lang,synopsis,content,created_at")
+      .select("id,title,pen_name,genre,lang,synopsis,content,cover_url,created_at")
       .eq("status","published")
       .order("created_at",{ascending:false})
       .limit(8);
@@ -1761,6 +1782,7 @@ async function loadCloudWorks(force){
       el.innerHTML=`
         <div class="cover" style="background-color:${a.bg}">
           <svg viewBox="0 0 200 273" preserveAspectRatio="xMidYMid slice">${a.draw}</svg>
+          ${w.cover_url?`<img class="cover-img" src="${esc(w.cover_url)}" alt="" loading="lazy" onerror="this.remove()">`:""}
           <span class="live-badge">◆ LIVE</span>
         </div>
         <div class="info">
@@ -1798,6 +1820,7 @@ async function publishWork(form){
         lang:document.getElementById("upLang").value||null,
         synopsis:document.getElementById("upSyn").value.trim()||null,
         tags:document.getElementById("upTags").value.trim()||null,
+        cover_url:normalizeCoverUrl(document.getElementById("upCover").value),
         content,
         status:"published"
       }).select();
@@ -1813,20 +1836,83 @@ async function publishWork(form){
   }
 }
 
+function normalizeCoverUrl(u){
+  u=String(u||"").trim();if(!u)return null;
+  const m=u.match(/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)/);
+  if(m)return "https://raw.githubusercontent.com/"+m[1]+"/"+m[2]+"/"+m[3].replace(/\?raw=true$/,"").replace(/\?raw=1$/,"");
+  return u;
+}
+let rdPages=1,rdPage=0,rdStep=0;
+function paginate(){
+  const vp=document.getElementById("rdViewport"),track=document.getElementById("rdTrack");
+  if(!vp||!track)return;
+  const w=vp.clientWidth;
+  track.style.columnWidth=w+"px";
+  track.style.columnGap="56px";
+  track.style.height=vp.clientHeight+"px";
+  rdStep=w+56;
+  rdPages=Math.max(1,Math.ceil((track.scrollWidth+56)/rdStep));
+  if(rdPage>rdPages-1)rdPage=rdPages-1;
+  updateRdPage();
+}
+function updateRdPage(){
+  const track=document.getElementById("rdTrack");
+  track.style.transform="translateX("+(-rdPage*rdStep)+"px)";
+  document.getElementById("rdPageInfo").textContent=(rdPage+1)+" / "+rdPages;
+  document.getElementById("rdPrev").disabled=rdPage<=0;
+  document.getElementById("rdNext").disabled=rdPage>=rdPages-1;
+}
+function rdGo(d){
+  const n=rdPage+d;
+  if(n<0||n>rdPages-1)return;
+  rdPage=n;updateRdPage();
+}
 function openReader(w){
   document.getElementById("rdTitle").textContent=w.title||"";
   document.getElementById("rdBy").textContent=(w.pen_name||"—")+" · "+String(w.created_at||"").slice(0,10);
-  document.getElementById("rdSyn").textContent=w.synopsis||"";
-  document.getElementById("rdSyn").style.display=w.synopsis?"":"none";
-  document.getElementById("rdBody").textContent=w.content||"";
+  const syn=document.getElementById("rdSyn");
+  syn.textContent=w.synopsis||"";
+  syn.style.display=w.synopsis?"":"none";
+  const track=document.getElementById("rdTrack");
+  track.innerHTML="";
+  (String(w.content||"").split(/\n+/).map(s=>s.trim()).filter(Boolean)).forEach(p=>{
+    const el=document.createElement("p");el.textContent=p;track.appendChild(el);
+  });
+  if(!track.children.length){const el=document.createElement("p");el.textContent="…";track.appendChild(el)}
+  rdPage=0;
   document.getElementById("readerOverlay").classList.add("open");
   document.body.style.overflow="hidden";
+  requestAnimationFrame(()=>requestAnimationFrame(paginate));
 }
 function closeReader(){
   document.getElementById("readerOverlay").classList.remove("open");
   document.body.style.overflow="";
 }
-document.addEventListener("keydown",e=>{if(e.key==="Escape")closeReader()});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")closeReader();
+  const ov=document.getElementById("readerOverlay");
+  if(ov&&ov.classList.contains("open")){
+    if(e.key==="ArrowLeft")rdGo(-1);
+    if(e.key==="ArrowRight")rdGo(1);
+  }
+});
+window.addEventListener("resize",()=>{
+  const ov=document.getElementById("readerOverlay");
+  if(ov&&ov.classList.contains("open"))paginate();
+});
+(function(){
+  let sx=0;
+  const vp=document.getElementById("rdViewport");
+  vp.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
+  vp.addEventListener("touchend",e=>{
+    const dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)>40)rdGo(dx<0?1:-1);
+  },{passive:true});
+  vp.addEventListener("click",e=>{
+    const r=vp.getBoundingClientRect();
+    rdGo(e.clientX-r.left<r.width/2?-1:1);
+  });
+})();
 
 const _setLang=setLang;
 setLang=function(l){_setLang(l);renderStudioAll();};

@@ -69,7 +69,7 @@
   .search input::placeholder{color:var(--ink-faint);font-style:italic}
   .lang-btn{
     border:1px solid var(--line);background:transparent;border-radius:999px;
-    padding:7px 14px;font-family:var(--serif);font-size:14px;color:var(--ink-soft);
+    padding:9px 14px;font-family:var(--serif);font-size:14px;color:var(--ink-soft);
     cursor:pointer;letter-spacing:.05em;transition:.18s;
   }
   .lang-btn:hover{border-color:var(--gold);color:var(--ink)}
@@ -286,7 +286,9 @@
   .draft-item>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .draft-item:hover{color:var(--ink)}
   .draft-item .dd{font-size:12px;color:var(--ink-faint);font-style:italic}
-  .draft-item .dx{margin-left:auto;color:var(--ink-faint);cursor:pointer;padding:0 4px}
+  .draft-item .dx{margin-left:auto;color:var(--ink-faint);cursor:pointer;padding:4px 6px;line-height:1}
+  .draft-item .dxx{margin-left:0;font-size:10.5px;letter-spacing:.06em;border:1px solid var(--line);border-radius:4px;padding:3px 7px;color:var(--ink-soft)}
+  .draft-item .dxx:hover{border-color:var(--gold);color:var(--gold)}
   .draft-item .dx:hover{color:var(--r)}
   .pane-head{display:flex;justify-content:flex-end;margin-bottom:22px}
   .dossier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
@@ -325,6 +327,18 @@
   .card-modal .cform>*{min-width:0}
   .card-modal .cform .full{grid-column:1/-1}
   .card-modal textarea{min-height:60px}
+  /* reader */
+  .reader-modal{width:min(680px,94vw)}
+  .reader-title{font-family:var(--display);font-size:22px;font-weight:600;letter-spacing:.04em;line-height:1.4}
+  .reader-by{font-size:13.5px;color:var(--ink-faint);font-style:italic;margin:6px 0 14px}
+  .reader-syn{font-size:14.5px;color:var(--ink-soft);font-style:italic;border-left:2px solid var(--gold-soft);padding:4px 0 4px 14px;margin-bottom:18px}
+  .reader-body{white-space:pre-wrap;font-size:16.5px;line-height:1.9;color:var(--ink);border-top:1px solid var(--line-soft);padding-top:18px}
+  .live-badge{
+    position:absolute;top:10px;right:10px;z-index:3;
+    font-family:var(--display);font-size:9.5px;letter-spacing:.16em;
+    background:rgba(30,27,21,.78);color:var(--gold-soft);
+    padding:4px 9px;border-radius:999px;
+  }
   @media(max-width:960px){.card-modal .cform{grid-template-columns:1fr}}
   @media(max-width:960px) and (min-width:521px){.dossier-grid{grid-template-columns:repeat(2,1fr)}}
 
@@ -332,13 +346,16 @@
   .overlay{
     position:fixed;inset:0;background:rgba(30,27,21,.45);backdrop-filter:blur(3px);
     display:none;align-items:center;justify-content:center;z-index:100;
+    overflow-y:auto;padding:16px;
   }
   .overlay.open{display:flex}
   .modal{
     background:var(--paper);border-radius:12px;width:min(460px,92vw);max-width:92vw;
-    max-height:90vh;overflow-y:auto;
+    max-height:100%;overflow:hidden;margin:auto;
     box-shadow:0 30px 80px rgba(0,0,0,.35);padding:34px 36px 30px;position:relative;
+    display:flex;flex-direction:column;
   }
+  .modal .mscroll{flex:1;min-height:0;overflow-y:auto;position:relative;scrollbar-width:thin}
   .modal::before{
     content:"";position:absolute;inset:9px;border:1px solid var(--gold-soft);
     border-radius:8px;pointer-events:none;opacity:.6;
@@ -400,6 +417,7 @@
     .card-modal .cform{grid-template-columns:1fr}
     .field input,.field select,.field textarea{font-size:16px}
     .deck-create input,.deck-addrow select{font-size:16px}
+    .field textarea{resize:none}
     .studio-grid{grid-template-columns:1fr}
   }
   @media (max-width:520px){
@@ -415,6 +433,9 @@
     .studio-tabs{gap:16px;flex-wrap:wrap}
     .dossier-grid{grid-template-columns:1fr}
     .modal{padding:26px 20px}
+    .card-modal .cform{gap:10px 14px}
+    .card-modal textarea{min-height:48px}
+    .mem-list{max-height:140px}
     .spanel{padding:20px 18px}
     .deck-create{flex-direction:column}
     .deck-addrow{flex-direction:column}
@@ -449,11 +470,17 @@
         <input type="text" id="searchInput" data-i18n-ph="search.ph" placeholder="Search titles, authors, tags…">
       </div>
       <button class="lang-btn" id="langBtn" onclick="openSettings()">EN ▾</button>
-      <button class="btn-gold" onclick="showView('upload')" data-i18n="nav.uploadBtn">UPLOAD</button>
       <button class="menu-btn" id="menuBtn" aria-label="Menu" onclick="toggleMenu(event)">☰</button>
     </div>
   </div>
 </header>
+
+<!-- mirror notice (shown when cloud service is unreachable, e.g. GitHub Pages) -->
+<div id="mirrorBanner" style="display:none;background:#fbf6e7;border-bottom:1px solid var(--gold-soft);padding:10px 20px;font-size:14px;color:var(--ink-soft);text-align:center">
+  <span data-i18n="banner.cloud">This is a mirror: publishing and the live library work on the official site.</span>
+  <a href="https://rmb-novel-platform.app.workbuddy.host/?sharecode=YZKACSAVQO" target="_blank" rel="noopener" style="color:var(--gold);font-weight:600;text-decoration:none;margin-left:8px" data-i18n="banner.open">打开正式站点 →</a>
+  <span class="dx" style="margin-left:12px;cursor:pointer;color:var(--ink-faint)" onclick="document.getElementById('mirrorBanner').style.display='none'">✕</span>
+</div>
 
 <!-- mobile nav sheet -->
 <div class="mobile-menu" id="mobileMenu">
@@ -565,21 +592,21 @@
       <b data-i18n="up.dropT">Drag &amp; drop your manuscript here, or click to browse</b>
       <p data-i18n="up.dropS">.TXT · .DOCX · .EPUB · .MD — up to 50 MB</p>
       <div class="fname" id="fname"></div>
-      <input type="file" id="fileInput" hidden accept=".txt,.docx,.epub,.md">
+      <input type="file" id="fileInput" hidden accept=".txt,.md,.markdown,.docx,.epub">
     </div>
 
-    <form class="up" onsubmit="event.preventDefault();toast(t('toast.demo'));">
+    <form class="up" id="uploadForm" onsubmit="event.preventDefault();publishWork(this);">
       <div class="field">
         <label data-i18n="up.f.title">TITLE</label>
-        <input type="text" placeholder="The Cartographer of Empty Seas">
+        <input type="text" id="upTitle" placeholder="The Cartographer of Empty Seas">
       </div>
       <div class="field">
         <label data-i18n="up.f.pen">PEN NAME</label>
-        <input type="text" placeholder="E. Marlowe">
+        <input type="text" id="upPen" placeholder="E. Marlowe">
       </div>
       <div class="field">
         <label data-i18n="up.f.lang">LANGUAGE</label>
-        <select>
+        <select id="upLang">
           <option>English</option>
           <option>中文（简体）</option>
           <option>中文（繁體）</option>
@@ -589,21 +616,25 @@
       </div>
       <div class="field">
         <label data-i18n="up.f.genre">GENRE</label>
-        <select>
-          <option data-i18n="f.literary">Literary</option>
-          <option data-i18n="f.fantasy">Fantasy</option>
-          <option data-i18n="f.scifi">Sci-Fi</option>
-          <option data-i18n="f.mystery">Mystery</option>
-          <option data-i18n="f.adventure">Adventure</option>
+        <select id="upGenre">
+          <option value="literary" data-i18n="f.literary">Literary</option>
+          <option value="fantasy" data-i18n="f.fantasy">Fantasy</option>
+          <option value="scifi" data-i18n="f.scifi">Sci-Fi</option>
+          <option value="mystery" data-i18n="f.mystery">Mystery</option>
+          <option value="adventure" data-i18n="f.adventure">Adventure</option>
         </select>
       </div>
       <div class="field full">
         <label><span data-i18n="up.f.syn">SYNOPSIS</span> <i data-i18n="up.synNote">— two or three sentences, no spoilers</i></label>
-        <textarea placeholder="Mira charts oceans that no longer exist…"></textarea>
+        <textarea id="upSyn" placeholder="Mira charts oceans that no longer exist…"></textarea>
+      </div>
+      <div class="field full">
+        <label><span data-i18n="up.f.content">CONTENT</span> <i data-i18n="up.contentNote">— paste directly, or import a file with the dropzone above and it is extracted automatically</i></label>
+        <textarea id="upContent" data-i18n-ph="up.content.ph" placeholder="Paste your manuscript here…"></textarea>
       </div>
       <div class="field full">
         <label><span data-i18n="up.f.tags">TAGS</span> <i data-i18n="up.tagNote">— up to five, comma-separated</i></label>
-        <input type="text" placeholder="slow burn, cartography, melancholy, first contact">
+        <input type="text" id="upTags" placeholder="slow burn, cartography, melancholy, first contact">
       </div>
       <div class="field full">
         <label><span data-i18n="up.f.cover">COVER</span> <i data-i18n="up.coverNote">— optional. A Cover.png placed beside your manuscript is detected automatically.</i></label>
@@ -612,7 +643,7 @@
       <div class="up-actions">
         <button type="button" class="btn-ghost" onclick="showView('home')" data-i18n="up.cancel">CANCEL</button>
         <button type="button" class="btn-ghost" onclick="toast(t('toast.demo'))" data-i18n="up.draft">SAVE DRAFT</button>
-        <button type="submit" class="btn-primary" data-i18n="up.publish">PUBLISH</button>
+        <button type="submit" class="btn-primary" id="pubBtn" data-i18n="up.publish">PUBLISH</button>
       </div>
     </form>
   </div>
@@ -662,10 +693,12 @@
           </div>
           <div class="out-actions">
             <button class="btn-ghost" onclick="importManuscript()" data-i18n="st.imp">IMPORT</button>
+            <button class="btn-ghost" onclick="exportCurrent('txt')" title="TXT">TXT ↓</button>
+            <button class="btn-ghost" onclick="exportCurrent('md')" title="MD">MD ↓</button>
             <button class="btn-ghost" onclick="copyOut()" data-i18n="st.copy">COPY</button>
             <button class="btn-ghost" onclick="clearOut()" data-i18n="st.clear">CLEAR</button>
             <button class="btn-ghost" onclick="saveDraft()" data-i18n="st.save">SAVE AS DRAFT</button>
-            <input type="file" id="impFile" hidden accept=".txt,.md,.markdown">
+            <input type="file" id="impFile" hidden accept=".txt,.md,.markdown,.docx,.epub">
           </div>
           <div class="drafts">
             <h4 data-i18n="st.drafts">DRAFTS</h4>
@@ -709,25 +742,40 @@
 <div class="overlay" id="cardOverlay" onclick="if(event.target===this)closeCard()">
   <div class="modal card-modal">
     <button class="close" onclick="closeCard()">✕</button>
-    <h2 data-i18n="st.card.title">CHARACTER CARD</h2>
-    <div class="cform">
-      <div class="field"><label data-i18n="st.f.name">NAME</label><input type="text" id="cName"></div>
-      <div class="field"><label data-i18n="st.f.alias">ALIAS</label><input type="text" id="cAlias"></div>
-      <div class="field full"><label data-i18n="st.f.app">APPEARANCE</label><textarea id="cApp"></textarea></div>
-      <div class="field full"><label data-i18n="st.f.per">PERSONALITY</label><textarea id="cPer"></textarea></div>
-      <div class="field full"><label data-i18n="st.f.bg">BACKGROUND</label><textarea id="cBg"></textarea></div>
-      <div class="field full"><label data-i18n="st.f.note">NOTES</label><textarea id="cNote"></textarea></div>
-    </div>
-    <div class="mem-sec">
-      <div class="mem-head">
-        <h4 data-i18n="st.mem">MEMORY</h4>
-        <button class="btn-ghost sm" onclick="clearMem()" data-i18n="st.mem.clear">CLEAR MEMORY</button>
+    <div class="mscroll">
+      <h2 data-i18n="st.card.title">CHARACTER CARD</h2>
+      <div class="cform">
+        <div class="field"><label data-i18n="st.f.name">NAME</label><input type="text" id="cName"></div>
+        <div class="field"><label data-i18n="st.f.alias">ALIAS</label><input type="text" id="cAlias"></div>
+        <div class="field full"><label data-i18n="st.f.app">APPEARANCE</label><textarea id="cApp"></textarea></div>
+        <div class="field full"><label data-i18n="st.f.per">PERSONALITY</label><textarea id="cPer"></textarea></div>
+        <div class="field full"><label data-i18n="st.f.bg">BACKGROUND</label><textarea id="cBg"></textarea></div>
+        <div class="field full"><label data-i18n="st.f.note">NOTES</label><textarea id="cNote"></textarea></div>
       </div>
-      <div id="memList" class="mem-list"></div>
+      <div class="mem-sec">
+        <div class="mem-head">
+          <h4 data-i18n="st.mem">MEMORY</h4>
+          <button class="btn-ghost sm" onclick="clearMem()" data-i18n="st.mem.clear">CLEAR MEMORY</button>
+        </div>
+        <div id="memList" class="mem-list"></div>
+      </div>
+      <div class="up-actions">
+        <button class="btn-ghost" onclick="delCard()" data-i18n="st.card.del">DELETE</button>
+        <button class="btn-primary" onclick="saveCard()" data-i18n="st.card.save">SAVE</button>
+      </div>
     </div>
-    <div class="up-actions">
-      <button class="btn-ghost" onclick="delCard()" data-i18n="st.card.del">DELETE</button>
-      <button class="btn-primary" onclick="saveCard()" data-i18n="st.card.save">SAVE</button>
+  </div>
+</div>
+
+<!-- ============ READER ============ -->
+<div class="overlay" id="readerOverlay" onclick="if(event.target===this)closeReader()">
+  <div class="modal reader-modal">
+    <button class="close" onclick="closeReader()">✕</button>
+    <div class="mscroll">
+      <h2 id="rdTitle" class="reader-title"></h2>
+      <div class="reader-by" id="rdBy"></div>
+      <div class="reader-syn" id="rdSyn"></div>
+      <div class="reader-body" id="rdBody"></div>
     </div>
   </div>
 </div>
@@ -736,14 +784,16 @@
 <div class="overlay" id="settingsOverlay" onclick="if(event.target===this)closeSettings()">
   <div class="modal">
     <button class="close" onclick="closeSettings()">✕</button>
-    <h2 data-i18n="set.title">SETTINGS</h2>
-    <p class="hint" data-i18n="set.hint">Interface language. Each work is always read in its original language.</p>
-    <div class="lang-list" id="langList">
-      <div class="lang-opt sel" data-l="en"><span class="native">English</span><span class="en">Default</span><span class="mark">◆</span></div>
-      <div class="lang-opt" data-l="zh-CN"><span class="native">简体中文</span><span class="mark">◆</span></div>
-      <div class="lang-opt" data-l="zh-TW"><span class="native">繁體中文</span><span class="mark">◆</span></div>
-      <div class="lang-opt" data-l="ja"><span class="native">日本語</span><span class="mark">◆</span></div>
-      <div class="lang-opt" data-l="ko"><span class="native">한국어</span><span class="mark">◆</span></div>
+    <div class="mscroll">
+      <h2 data-i18n="set.title">SETTINGS</h2>
+      <p class="hint" data-i18n="set.hint">Interface language. Each work is always read in its original language.</p>
+      <div class="lang-list" id="langList">
+        <div class="lang-opt sel" data-l="en"><span class="native">English</span><span class="en">Default</span><span class="mark">◆</span></div>
+        <div class="lang-opt" data-l="zh-CN"><span class="native">简体中文</span><span class="mark">◆</span></div>
+        <div class="lang-opt" data-l="zh-TW"><span class="native">繁體中文</span><span class="mark">◆</span></div>
+        <div class="lang-opt" data-l="ja"><span class="native">日本語</span><span class="mark">◆</span></div>
+        <div class="lang-opt" data-l="ko"><span class="native">한국어</span><span class="mark">◆</span></div>
+      </div>
     </div>
   </div>
 </div>
@@ -784,12 +834,13 @@
     </div>
   </div>
   <div class="foot-bottom">
-    <span>© 2026 RMB — Read My Book</span>
+    <span>© 2026 RMB — Read My Book · <span id="verStamp">v3.6.1</span></span>
     <span class="diamond">◆ ◆ ◆</span>
     <span data-i18n="foot.made">Made for readers, by readers.</span>
   </div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
 <script>
 /* ================= i18n ================= */
 const I18N = {
@@ -813,7 +864,7 @@ const I18N = {
     "up.kicker":"NEW MANUSCRIPT","up.title":"Upload Your Manuscript",
     "up.sub":"Bind your story the way it deserves. Your work stays yours — you choose the license, the pace, and the price of admission (free, always, if you prefer).",
     "up.dropT":"Drag & drop your manuscript here, or click to browse",
-    "up.dropS":".TXT · .DOCX · .EPUB · .MD — up to 50 MB",
+    "up.dropS":".TXT · .MD · .DOCX · .EPUB — text auto-extracted · up to 50 MB",
     "up.f.title":"TITLE","up.f.pen":"PEN NAME","up.f.lang":"LANGUAGE","up.f.genre":"GENRE",
     "up.f.syn":"SYNOPSIS","up.f.tags":"TAGS","up.f.cover":"COVER",
     "up.synNote":"— two or three sentences, no spoilers","up.tagNote":"— up to five, comma-separated",
@@ -848,7 +899,9 @@ const I18N = {
     "st.deck.ph":"e.g. The Ember Road · Act I","st.deck.create":"CREATE","st.deck.cap":"max","st.deck.full":"Deck is full (60 cards).","st.deck.empty":"No members yet.","st.deck.add":"ADD","st.deck.pick":"Choose a card…","st.deck.del":"DELETE","st.deck.deleted":"Deck deleted.","st.deck.none":"No decks yet.",
     "st.used":"This chapter will be remembered by: ",
     "st.err.name":"Name is required.","st.err.syn":"Synopsis is required.",
-    "st.exp":"EXPORT .MD","st.imp":"IMPORT","st.exported":"Draft exported as .md.","st.imported":"Imported into the manuscript area.","st.imperr":"Could not read the file.",
+    "banner.cloud":"This is a mirror — publishing and the live library work on the official site.","banner.open":"OPEN OFFICIAL SITE →",
+    "up.f.content":"CONTENT","up.contentNote":"— paste directly, or import a file with the dropzone above and it is extracted automatically","up.content.ph":"Paste your manuscript here…","up.success":"Published — your work is now live on the homepage!","up.fail":"Publish failed: ","up.err.content":"The manuscript body is required.","up.cloudna":"Cloud service not connected — publishing unavailable.",
+    "st.exp":"Export","st.parsing":"Extracting text…","st.chars":"chars","st.imp":"IMPORT","st.exported":"Draft exported.","st.imported":"Imported into the manuscript area.","st.imperr":"Could not read the file.",
     "toast.demo":"Demo — not wired to a backend yet.","toast.coming":"Coming soon.",
     "st.chapters":"chapters","st.words":"words","st.readers":"readers"
   },
@@ -872,7 +925,7 @@ const I18N = {
     "up.kicker":"新手稿","up.title":"上传你的手稿",
     "up.sub":"以它应得的方式装帧你的故事。作品始终属于你——授权方式、更新节奏、是否收费，都由你决定（当然，永远可以免费）。",
     "up.dropT":"拖拽手稿至此，或点击选择文件",
-    "up.dropS":".TXT · .DOCX · .EPUB · .MD — 最大 50 MB",
+    "up.dropS":".TXT · .MD · .DOCX · .EPUB — 自动提取全文 · 最大 50 MB",
     "up.f.title":"书名","up.f.pen":"笔名","up.f.lang":"语言","up.f.genre":"分类",
     "up.f.syn":"内容简介","up.f.tags":"标签","up.f.cover":"封面",
     "up.synNote":"— 两三句话，不剧透","up.tagNote":"— 最多五个，逗号分隔",
@@ -907,7 +960,9 @@ const I18N = {
     "st.deck.ph":"如：余烬之路 · 第一幕","st.deck.create":"新建卡组","st.deck.cap":"张上限","st.deck.full":"卡组已满（60 张）。","st.deck.empty":"还没有成员。","st.deck.add":"添加","st.deck.pick":"选择角色卡…","st.deck.del":"删除卡组","st.deck.deleted":"卡组已删除。","st.deck.none":"还没有卡组。",
     "st.used":"本章将被以下角色记住：",
     "st.err.name":"姓名不能为空。","st.err.syn":"梗概不能为空。",
-    "st.exp":"导出 .MD","st.imp":"导入作品","st.exported":"已导出为 .md 文件。","st.imported":"已导入到稿件区。","st.imperr":"文件读取失败。",
+    "banner.cloud":"本页为镜像站：投稿与在线书库请在正式站点使用。","banner.open":"打开正式站点 →",
+    "up.f.content":"正文","up.contentNote":"— 可直接粘贴，或用上方拖拽框导入文件自动提取","up.content.ph":"在此粘贴或填写正文…","up.success":"发布成功——作品已上架主页！","up.fail":"发布失败：","up.err.content":"正文不能为空。","up.cloudna":"云服务未连接，暂时无法发布。",
+    "st.exp":"导出","st.parsing":"正在提取文本…","st.chars":"字","st.imp":"导入作品","st.exported":"已导出。","st.imported":"已导入到稿件区。","st.imperr":"文件读取失败。",
     "toast.demo":"演示版本，暂未接入后端。","toast.coming":"即将上线。",
     "st.chapters":"章","st.words":"字","st.readers":"读者"
   },
@@ -931,7 +986,7 @@ const I18N = {
     "up.kicker":"新手稿","up.title":"上傳你的手稿",
     "up.sub":"以它應得的方式裝幀你的故事。作品始終屬於你——授權方式、更新節奏、是否收費，都由你決定（當然，永遠可以免費）。",
     "up.dropT":"拖曳手稿至此，或點擊選擇檔案",
-    "up.dropS":".TXT · .DOCX · .EPUB · .MD — 最大 50 MB",
+    "up.dropS":".TXT · .MD · .DOCX · .EPUB — 自動擷取全文 · 最大 50 MB",
     "up.f.title":"書名","up.f.pen":"筆名","up.f.lang":"語言","up.f.genre":"分類",
     "up.f.syn":"內容簡介","up.f.tags":"標籤","up.f.cover":"封面",
     "up.synNote":"— 兩三句話，不劇透","up.tagNote":"— 最多五個，逗號分隔",
@@ -966,7 +1021,9 @@ const I18N = {
     "st.deck.ph":"如：餘燼之路 · 第一幕","st.deck.create":"建立卡組","st.deck.cap":"張上限","st.deck.full":"卡組已滿（60 張）。","st.deck.empty":"還沒有成員。","st.deck.add":"新增","st.deck.pick":"選擇角色卡…","st.deck.del":"刪除卡組","st.deck.deleted":"卡組已刪除。","st.deck.none":"還沒有卡組。",
     "st.used":"本章將被以下角色記住：",
     "st.err.name":"姓名不能為空。","st.err.syn":"梗概不能為空。",
-    "st.exp":"匯出 .MD","st.imp":"匯入作品","st.exported":"已匯出為 .md 檔案。","st.imported":"已匯入到稿件區。","st.imperr":"檔案讀取失敗。",
+    "banner.cloud":"本頁為鏡像站：投稿與線上書庫請在正式站點使用。","banner.open":"開啟正式站點 →",
+    "up.f.content":"正文","up.contentNote":"— 可直接貼上，或用上方拖曳框匯入檔案自動擷取","up.content.ph":"在此貼上或填寫正文…","up.success":"發布成功——作品已上架首頁！","up.fail":"發布失敗：","up.err.content":"正文不能為空。","up.cloudna":"雲服務未連線，暫時無法發布。",
+    "st.exp":"匯出","st.parsing":"正在擷取文字…","st.chars":"字","st.imp":"匯入作品","st.exported":"已匯出。","st.imported":"已匯入到稿件區。","st.imperr":"檔案讀取失敗。",
     "toast.demo":"示範版本，尚未串接後端。","toast.coming":"即將上線。",
     "st.chapters":"章","st.words":"字","st.readers":"讀者"
   },
@@ -990,7 +1047,7 @@ const I18N = {
     "up.kicker":"新しい原稿","up.title":"原稿をアップロード",
     "up.sub":"物語を、ふさわしいかたちで製本してください。作品はあなたのもの——ライセンスも、更新のペースも、無料にするかどうかも、すべてあなたが決めます。",
     "up.dropT":"原稿をドラッグ＆ドロップ、またはクリックして選択",
-    "up.dropS":".TXT · .DOCX · .EPUB · .MD — 最大 50 MB",
+    "up.dropS":".TXT · .MD · .DOCX · .EPUB — 本文を自動抽出 · 最大 50 MB",
     "up.f.title":"タイトル","up.f.pen":"ペンネーム","up.f.lang":"言語","up.f.genre":"ジャンル",
     "up.f.syn":"あらすじ","up.f.tags":"タグ","up.f.cover":"表紙",
     "up.synNote":"— 2〜3文で、ネタバレは書かない","up.tagNote":"— 5つまで、カンマ区切り",
@@ -1025,7 +1082,9 @@ const I18N = {
     "st.deck.ph":"例：燎原の道 · 第一幕","st.deck.create":"作成","st.deck.cap":"枚まで","st.deck.full":"デッキが満杯（60 枚）。","st.deck.empty":"まだメンバーがいません。","st.deck.add":"追加","st.deck.pick":"カードを選ぶ…","st.deck.del":"デッキを削除","st.deck.deleted":"デッキを削除しました。","st.deck.none":"まだデッキがありません。",
     "st.used":"本章を記憶するキャラ：",
     "st.err.name":"名前は必須です。","st.err.syn":"あらすじは必須です。",
-    "st.exp":"書き出し .MD","st.imp":"原稿を読み込む","st.exported":".md として書き出しました。","st.imported":"原稿エリアに読み込みました。","st.imperr":"ファイルを読み込めませんでした。",
+    "banner.cloud":"このページはミラーです：投稿とライブラリは公式サイトでご利用ください。","banner.open":"公式サイトを開く →",
+    "up.f.content":"本文","up.contentNote":"— 直接貼り付け、または上のドロップ枠でファイルを読み込むと自動抽出されます","up.content.ph":"ここに本文を貼り付け…","up.success":"公開しました——ホームに表示されます！","up.fail":"公開に失敗しました：","up.err.content":"本文は必須です。","up.cloudna":"クラウド未接続のため、公開できません。",
+    "st.exp":"書き出し","st.parsing":"テキストを抽出中…","st.chars":"字","st.imp":"原稿を読み込む","st.exported":"書き出しました。","st.imported":"原稿エリアに読み込みました。","st.imperr":"ファイルを読み込めませんでした。",
     "toast.demo":"デモのため、バックエンドには未接続です。","toast.coming":"近日公開。",
     "st.chapters":"話","st.words":"字","st.readers":"読者"
   },
@@ -1049,7 +1108,7 @@ const I18N = {
     "up.kicker":"새 원고","up.title":"원고 업로드",
     "up.sub":"이야기에 어울리는 방식으로 제본하세요. 저작권은 언제나 당신의 것 — 라이선스도, 연재 속도도, 무료 여부도 당신이 결정합니다.",
     "up.dropT":"원고를 끌어다 놓거나 클릭해서 선택하세요",
-    "up.dropS":".TXT · .DOCX · .EPUB · .MD — 최대 50 MB",
+    "up.dropS":".TXT · .MD · .DOCX · .EPUB — 본문 자동 추출 · 최대 50 MB",
     "up.f.title":"제목","up.f.pen":"필명","up.f.lang":"언어","up.f.genre":"장르",
     "up.f.syn":"시놉시스","up.f.tags":"태그","up.f.cover":"표지",
     "up.synNote":"— 두세 문장, 스포일러 없이","up.tagNote":"— 최대 5개, 쉼표로 구분",
@@ -1084,7 +1143,9 @@ const I18N = {
     "st.deck.ph":"예: 잉걸불길 · 1막","st.deck.create":"만들기","st.deck.cap":"장까지","st.deck.full":"덱이 가득 찼습니다(60장).","st.deck.empty":"아직 멤버가 없습니다.","st.deck.add":"추가","st.deck.pick":"카드 선택…","st.deck.del":"덱 삭제","st.deck.deleted":"덱을 삭제했습니다.","st.deck.none":"아직 덱이 없습니다.",
     "st.used":"이 화를 기억할 캐릭터: ",
     "st.err.name":"이름은 필수입니다.","st.err.syn":"시놉시스는 필수입니다.",
-    "st.exp":".md 내보내기","st.imp":"작품 가져오기","st.exported":".md 로 내보냈습니다.","st.imported":"원고 영역으로 가져왔습니다.","st.imperr":"파일을 읽을 수 없습니다.",
+    "banner.cloud":"이 페이지는 미러입니다: 투고와 라이브러리는 공식 사이트에서 이용하세요.","banner.open":"공식 사이트 열기 →",
+    "up.f.content":"본문","up.contentNote":"— 직접 붙여넣거나 위 드롭존에서 파일을 가져오면 자동 추출됩니다","up.content.ph":"여기에 본문을 붙여넣으세요…","up.success":"발행 성공 — 홈에 표시됩니다!","up.fail":"발행 실패: ","up.err.content":"본문은 필수입니다.","up.cloudna":"클라우드 미연결 — 발행할 수 없습니다.",
+    "st.exp":"내보내기","st.parsing":"텍스트 추출 중…","st.chars":"자","st.imp":"작품 가져오기","st.exported":"내보냈습니다.","st.imported":"원고 영역으로 가져왔습니다.","st.imperr":"파일을 읽을 수 없습니다.",
     "toast.demo":"데모 버전 — 백엔드 미연결.","toast.coming":"곧 공개됩니다.",
     "st.chapters":"화","st.words":"자","st.readers":"독자"
   }
@@ -1231,8 +1292,8 @@ function setLang(l){
 }
 document.querySelectorAll(".lang-opt").forEach(o=>o.onclick = ()=>setLang(o.dataset.l));
 
-function openSettings(){ document.getElementById("settingsOverlay").classList.add("open"); }
-function closeSettings(){ document.getElementById("settingsOverlay").classList.remove("open"); }
+function openSettings(){ document.getElementById("settingsOverlay").classList.add("open"); document.body.style.overflow="hidden"; }
+function closeSettings(){ document.getElementById("settingsOverlay").classList.remove("open"); document.body.style.overflow=""; }
 document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSettings(); });
 
 function showView(v){
@@ -1262,15 +1323,67 @@ document.querySelectorAll("#filters .fchip").forEach(c=>{
 });
 
 /* dropzone */
+function loadScriptOnce(src,key){
+  return new Promise((res,rej)=>{
+    if(window[key])return res();
+    const s=document.createElement("script");
+    s.src=src;s.onload=()=>res();
+    s.onerror=()=>rej(new Error(key+" library failed to load"));
+    document.head.appendChild(s);
+  });
+}
+async function parseManuscript(file){
+  const name=(file.name||"").toLowerCase();
+  if(/\.docx$/.test(name)){
+    await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js","mammoth");
+    const buf=await file.arrayBuffer();
+    const r=await window.mammoth.extractRawText({arrayBuffer:buf});
+    return (r.value||"").trim();
+  }
+  if(/\.epub$/.test(name)){
+    await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","JSZip");
+    const buf=await file.arrayBuffer();
+    const zip=await window.JSZip.loadAsync(buf);
+    const names=Object.keys(zip.files)
+      .filter(n=>/\.(xhtml|html|htm)$/i.test(n)&&!zip.files[n].dir)
+      .sort();
+    const parts=[];
+    for(const n of names){
+      const html=await zip.files[n].async("string");
+      try{
+        const doc=new DOMParser().parseFromString(html,"text/html");
+        const t=(doc.body?doc.body.textContent:"").replace(/[ \t]+/g," ").replace(/\n{3,}/g,"\n\n").trim();
+        if(t)parts.push(t);
+      }catch(e){/* skip malformed entry */}
+    }
+    return parts.join("\n\n");
+  }
+  return await file.text();
+}
 const drop = document.getElementById("drop");
 const fileInput = document.getElementById("fileInput");
 const fname = document.getElementById("fname");
+let uploadText="";
 drop.onclick = ()=>fileInput.click();
 drop.ondragover = e=>{ e.preventDefault(); drop.classList.add("over"); };
 drop.ondragleave = ()=>drop.classList.remove("over");
 drop.ondrop = e=>{ e.preventDefault(); drop.classList.remove("over"); showFile(e.dataTransfer.files[0]); };
 fileInput.onchange = ()=>showFile(fileInput.files[0]);
-function showFile(f){ if(f) fname.textContent = "✦ " + f.name; }
+async function showFile(f){
+  if(!f)return;
+  fname.textContent="✦ "+f.name;
+  toast(t("st.parsing"));
+  try{
+    const txt=await parseManuscript(f);
+    uploadText=txt||"";
+    const box=document.getElementById("upContent");
+    if(box&&uploadText&&!box.value.trim())box.value=uploadText;
+    fname.textContent="✦ "+f.name+" · "+uploadText.length+" "+t("st.chars");
+  }catch(e){
+    fname.textContent="✦ "+f.name;
+    toast(t("st.imperr"));
+  }
+}
 
 /* search demo */
 document.getElementById("searchInput").addEventListener("keydown",e=>{
@@ -1294,6 +1407,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 /* mobile menu ends */
 
 /* ================= AI Studio ================= */
+const APP_VERSION="v3.6.1";
+console.log("%cRMB "+APP_VERSION,"color:#9a7b2d;font-weight:bold");
 const SKEY="rmb.studio.v1";
 let S=null;
 try{S=JSON.parse(localStorage.getItem(SKEY))}catch(e){S=null}
@@ -1358,8 +1473,12 @@ function openCard(id){
   document.getElementById("cNote").value=c?c.notes:"";
   renderMemList(c);
   document.getElementById("cardOverlay").classList.add("open");
+  document.body.style.overflow="hidden";
 }
-function closeCard(){document.getElementById("cardOverlay").classList.remove("open")}
+function closeCard(){
+  document.getElementById("cardOverlay").classList.remove("open");
+  document.body.style.overflow="";
+}
 function renderMemList(c){
   document.getElementById("memList").innerHTML=(!c||!c.memory.length)
     ?`<span class="fhint">${esc(t("st.mem.none"))}</span>`
@@ -1555,7 +1674,7 @@ function renderDrafts(){
   const l=document.getElementById("draftList");
   l.innerHTML=S.drafts.length?S.drafts.map(d=>`
     <div class="draft-item" data-load="${d.id}">
-      <span>${esc(d.title)}</span><span class="dd">${esc(d.date)}</span><span class="dx" data-exp="${d.id}" title="${esc(t("st.exp"))}">⬇</span><span class="dx" data-del="${d.id}">✕</span>
+      <span>${esc(d.title)}</span><span class="dd">${esc(d.date)}</span><span class="dx dxx" data-exp="${d.id}:txt" title="${esc(t("st.exp"))}">TXT</span><span class="dx dxx" data-exp="${d.id}:md" title="${esc(t("st.exp"))}">MD</span><span class="dx" data-del="${d.id}">✕</span>
     </div>`).join(""):`<span class="fhint">${esc(t("st.drafts.none"))}</span>`;
   l.querySelectorAll("[data-load]").forEach(el=>el.onclick=e=>{
     if(e.target.dataset.del||e.target.dataset.exp)return;
@@ -1568,34 +1687,153 @@ function renderDrafts(){
     saveS();renderDrafts();
   });
   l.querySelectorAll("[data-exp]").forEach(el=>el.onclick=e=>{
-    e.stopPropagation();exportDraft(el.dataset.exp);
+    e.stopPropagation();
+    const[did,fmt]=el.dataset.exp.split(":");exportDraft(did,fmt);
   });
 }
-function exportDraft(id){
-  const d=S.drafts.find(x=>x.id===id);if(!d)return;
-  const blob=new Blob([d.text],{type:"text/markdown;charset=utf-8"});
+function exportDraft(id,fmt){exportText(S.drafts.find(x=>x.id===id),fmt)}
+function exportText(d,fmt){
+  if(!d)return;
+  fmt=fmt||"md";
+  const mime=fmt==="txt"?"text/plain;charset=utf-8":"text/markdown;charset=utf-8";
+  const blob=new Blob([d.text],{type:mime});
   const a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
-  a.download=(d.title.replace(/[\\\/:*?"<>|]/g,"_").slice(0,40)||"draft")+".md";
+  a.download=(String(d.title).replace(/[\\\/:*?"<>|]/g,"_").slice(0,40)||"draft")+"."+fmt;
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   toast(t("st.exported"));
 }
+function exportCurrent(fmt){
+  const v=document.getElementById("outText").value.trim();
+  if(!v){toast(t("st.err.syn"));return}
+  const title=(document.getElementById("synInput").value.trim()||v).slice(0,40);
+  exportText({title:title,text:v},fmt);
+}
 function importManuscript(){document.getElementById("impFile").click()}
-document.getElementById("impFile").addEventListener("change",e=>{
+document.getElementById("impFile").addEventListener("change",async e=>{
   const f=e.target.files[0];if(!f)return;
-  f.text().then(txt=>{
-    document.getElementById("outText").value=txt;
+  toast(t("st.parsing"));
+  try{
+    const txt=await parseManuscript(f);
+    document.getElementById("outText").value=txt||"";
     toast(t("st.imported"));
     e.target.value="";
-  }).catch(()=>toast(t("st.imperr")));
+  }catch(err){toast(t("st.imperr"));e.target.value=""}
 });
+
+/* ================= Cloud publishing ================= */
+const publicConfig={
+  endpoint:"https://rmb-novel-platform.app.workbuddy.host",
+  oauthRelayBaseUrl:"https://www.workbuddy.cn/v2/as/genie-baas/oauth",
+  publishableKey:"wbpk_8AO75G9AzcyZCh0clzR7k7_QtFMQPrkmoU4WAWthr6VrM7sWo4X0G92"
+};
+let cloud=null;
+try{
+  if(window.WorkBuddyCloud&&WorkBuddyCloud.createWorkBuddyCloud){
+    cloud=WorkBuddyCloud.createWorkBuddyCloud({
+      endpoint:publicConfig.endpoint,
+      oauthRelayBaseUrl:publicConfig.oauthRelayBaseUrl,
+      publishableKey:publicConfig.publishableKey
+    });
+  }
+}catch(e){cloud=null}
+
+let cloudListed=false,cloudWarned=false;
+async function loadCloudWorks(force){
+  if(!cloud)return;
+  if(cloudListed&&!force)return;
+  cloudListed=true;
+  try{
+    const{data,error}=await cloud.database.from("works")
+      .select("id,title,pen_name,genre,lang,synopsis,content,created_at")
+      .eq("status","published")
+      .order("created_at",{ascending:false})
+      .limit(8);
+    if(error)throw error;
+    grid.querySelectorAll("[data-cloud]").forEach(el=>el.remove());
+    (data||[]).forEach(w=>{
+      const el=document.createElement("div");
+      el.className="book";el.dataset.genre=w.genre||"scifi";el.dataset.cloud="1";
+      const gcls=GENRE_DOT[w.genre]||"u";
+      const artKey={scifi:"signal",fantasy:"forest",mystery:"moon",adventure:"ember",literary:"snow"}[w.genre]||"sea";
+      const a=ARTS[artKey];
+      el.innerHTML=`
+        <div class="cover" style="background-color:${a.bg}">
+          <svg viewBox="0 0 200 273" preserveAspectRatio="xMidYMid slice">${a.draw}</svg>
+          <span class="live-badge">◆ LIVE</span>
+        </div>
+        <div class="info">
+          <div class="genre"><span class="gdot d-${gcls}"></span><span data-g="${esc(w.genre||"scifi")}"></span></div>
+          <h3>${esc(w.title)}</h3>
+          <div class="by">${esc(w.pen_name||"—")}</div>
+          <div class="stats"><b>${(w.content||"").length}</b> <span data-s="st.chars"></span> · ${esc(String(w.created_at||"").slice(0,10))}</div>
+        </div>`;
+      el.onclick=()=>openReader(w);
+      grid.insertBefore(el,grid.firstChild);
+    });
+    applyLang();
+  }catch(e){
+    console.warn("cloud works load failed:",e);
+    if(!cloudWarned){cloudWarned=true;toast(t("up.cloudna"))}
+    const b=document.getElementById("mirrorBanner");
+    if(b)b.style.display="block";
+  }
+}
+
+async function publishWork(form){
+  const title=document.getElementById("upTitle").value.trim();
+  const content=document.getElementById("upContent").value.trim();
+  if(!title){toast(t("st.err.name"));return}
+  if(!content){toast(t("up.err.content"));return}
+  if(!cloud){toast(t("up.cloudna"));return}
+  const btn=document.getElementById("pubBtn");
+  btn.disabled=true;btn.textContent=t("st.generating");
+  try{
+    const{data,error}=await cloud.database.from("works")
+      .insert({
+        title,
+        pen_name:document.getElementById("upPen").value.trim()||null,
+        genre:document.getElementById("upGenre").value||null,
+        lang:document.getElementById("upLang").value||null,
+        synopsis:document.getElementById("upSyn").value.trim()||null,
+        tags:document.getElementById("upTags").value.trim()||null,
+        content,
+        status:"published"
+      }).select();
+    if(error)throw error;
+    toast(t("up.success"));
+    form.reset();
+    showView("home");
+    loadCloudWorks(true);
+  }catch(e){
+    toast(t("up.fail")+(e.message||""));
+  }finally{
+    btn.disabled=false;btn.textContent=t("up.publish");
+  }
+}
+
+function openReader(w){
+  document.getElementById("rdTitle").textContent=w.title||"";
+  document.getElementById("rdBy").textContent=(w.pen_name||"—")+" · "+String(w.created_at||"").slice(0,10);
+  document.getElementById("rdSyn").textContent=w.synopsis||"";
+  document.getElementById("rdSyn").style.display=w.synopsis?"":"none";
+  document.getElementById("rdBody").textContent=w.content||"";
+  document.getElementById("readerOverlay").classList.add("open");
+  document.body.style.overflow="hidden";
+}
+function closeReader(){
+  document.getElementById("readerOverlay").classList.remove("open");
+  document.body.style.overflow="";
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeReader()});
 
 const _setLang=setLang;
 setLang=function(l){_setLang(l);renderStudioAll();};
 renderStudioAll();
 
 applyLang();
+loadCloudWorks();
 </script>
 </body>
 </html>
